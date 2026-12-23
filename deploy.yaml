@@ -3,6 +3,7 @@ import:
 
 config:
   repository: "git@github.com:matrocheetos/cardapio-api.git"
+  update_code_strategy: local_archive
   ssh_multiplexing: false
   keep_releases: 5
 
