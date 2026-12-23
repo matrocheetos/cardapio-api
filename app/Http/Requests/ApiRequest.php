@@ -26,7 +26,7 @@ class ApiRequest extends FormRequest
                 'error'  => true,
                 'msg'    => 'Dado(s) inválido(s)',
                 'result' => $validator->errors()
-            ], 401)
+            ], 422)
         );
     }
 }

@@ -8,12 +8,16 @@ config:
 
 hosts:
   pratofacil:
+    hostname: pratofacil
     provision_user: ubuntu
     remote_user: deployer
     deploy_path: "~/cardapio-api"
-    http_user: caddy
+    http_user: app-cardapio
 
 tasks:
+  deploy:update_code:
+    - desc: "Updates code via git archive streamed over SSH"
+    - run_locally: "tmp=$(mktemp) && trap 'rm -f \"$tmp\"' EXIT && rev=$(git rev-list HEAD -1) && git archive HEAD -o \"$tmp\" && ssh -o BatchMode=yes {{remote_user}}@{{hostname}} \"cd {{release_path}} && tar -xf - && printf '%s\\n' '$rev' > REVISION\" < \"$tmp\""
   scramble:cache:
     - cd: "{{release_path}}"
     - run: "php artisan scramble:cache"

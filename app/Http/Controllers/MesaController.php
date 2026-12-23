@@ -6,6 +6,7 @@ use App\Models\Mesa;
 use App\Http\Requests\MesaCriaRequest;
 use App\Http\Requests\MesaEditaRequest;
 use App\Http\Resources\MesaResource;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 
 final class MesaController extends ApiController
@@ -18,7 +19,9 @@ final class MesaController extends ApiController
         try {
             $mesa = MesaResource::collection(Mesa::all());
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar mesa: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar mesas.', null, 500);
         }
 
         return $this->success(null, $mesa);
@@ -31,10 +34,12 @@ final class MesaController extends ApiController
     {
         try {
             $mesa = new MesaResource(Mesa::findOrFail((int) $comanda));
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Mesa não encontrada');
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar mesa: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar mesa.', null, 500);
         }
 
         return $this->success(null, $mesa);
@@ -50,7 +55,9 @@ final class MesaController extends ApiController
                 Mesa::where('nro_mesa', '=', (int) $nro_mesa)->get()
             );
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar mesa '.$nro_mesa.': '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar mesa.', null, 500);
         }
 
         if ($mesa->isEmpty()) {
@@ -70,7 +77,9 @@ final class MesaController extends ApiController
         try {
             $mesa = Mesa::create($data);
         } catch (\Exception $e) {
-            return $this->error('Erro ao criar mesa: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao criar mesa.', null, 500);
         }
 
         return $this->success(null, $mesa);
@@ -85,8 +94,12 @@ final class MesaController extends ApiController
 
         try {
             $mesa = Mesa::findOrFail((int) $comanda);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Mesa não encontrada');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao editar mesa.', null, 500);
         }
 
         $mesa->fill($data);
@@ -105,8 +118,12 @@ final class MesaController extends ApiController
     {
         try {
             $mesa = Mesa::findOrFail((int) $comanda);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Mesa não encontrada');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao deletar mesa.', null, 500);
         }
 
         $mesa->delete();

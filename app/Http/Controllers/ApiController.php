@@ -18,7 +18,7 @@ abstract class ApiController
         ], 200);
     }
 
-    public function error(?string $message = null, array|object|null $data = null): JsonResponse
+    public function error(?string $message = null, array|object|null $data = null, int $status = 400): JsonResponse
     {
         return response()->json([
             /** @default true */
@@ -27,7 +27,7 @@ abstract class ApiController
             'msg' => $message,
 
             'result' => $data
-        ], 400);
+        ], $status);
     }
 
     public function notFound(?string $message = null): JsonResponse

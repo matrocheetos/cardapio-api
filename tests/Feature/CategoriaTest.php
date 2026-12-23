@@ -49,6 +49,6 @@ it('impede atualizacao para descricao ja existente em outra categoria', function
 
     $this->actingAs($user)->putJson("/api/cardapio/categorias/edita/{$categoria2->id_categoria}", [
         'descricao' => 'Bebidas',
-    ])->assertStatus(401)
+    ])->assertUnprocessable()
         ->assertJsonPath('result.descricao.0', 'A categoria já existe.');
 });

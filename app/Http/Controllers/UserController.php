@@ -6,6 +6,9 @@ use App\Http\Requests\UserCriaRequest;
 use App\Models\FeatureFlag;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\TransientToken;
 
 final class UserController extends ApiController
 {
@@ -32,7 +35,9 @@ final class UserController extends ApiController
 
             return $this->success('Usuário criado com sucesso', $user);
         } catch (\Exception $e) {
-            return $this->error('Erro ao criar usuário: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao criar usuário.', null, 500);
         }
     }
 
@@ -44,10 +49,13 @@ final class UserController extends ApiController
         $user = $request->user();
 
         $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:users,email,' . $user->id,
-            'password' => 'sometimes|string|min:8',
+            'name' => ['sometimes', 'string', 'max:255'],
+            'email' => ['sometimes', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'current_password' => ['required_with:password', 'string', 'current_password:sanctum'],
+            'password' => ['sometimes', 'string', 'min:8'],
         ]);
+
+        $passwordChanged = $request->filled('password');
 
         if ($request->has('name')) {
             $user->name = $request->input('name');
@@ -55,14 +63,25 @@ final class UserController extends ApiController
         if ($request->has('email')) {
             $user->email = $request->input('email');
         }
-        if ($request->has('password')) {
+        if ($passwordChanged) {
             $user->password = $request->input('password');
         }
 
         if ($user->save()) {
+            if ($passwordChanged) {
+                /** @var PersonalAccessToken|TransientToken $currentToken */
+                $currentToken = $user->currentAccessToken();
+
+                if ($currentToken instanceof PersonalAccessToken) {
+                    $user->tokens()->whereKeyNot($currentToken->getKey())->delete();
+                } else {
+                    $user->tokens()->delete();
+                }
+            }
+
             return $this->success('Usuário atualizado com sucesso', $user);
         } else {
-            return $this->error('Erro ao atualizar usuário');
+            return $this->error('Erro ao atualizar usuário', null, 500);
         }
     }
 }
