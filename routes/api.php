@@ -8,7 +8,7 @@ use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('cardapio')->group(function () {
+Route::prefix('cardapio')->middleware('throttle:api')->group(function () {
 
     Route::controller(CategoriaController::class)->prefix('categorias')->group(function () {
         Route::get('/', 'lista');
@@ -56,11 +56,11 @@ Route::prefix('cardapio')->group(function () {
 });
 
 Route::controller(AuthController::class)->prefix('auth')->group(function () {
-    Route::post('/login', 'login');
-    Route::post('/logout', 'logout')->middleware('auth:sanctum');
+    Route::post('/login', 'login')->middleware('throttle:login');
+    Route::post('/logout', 'logout')->middleware(['auth:sanctum', 'throttle:api']);
 });
 
 Route::controller(UserController::class)->prefix('user')->group(function () {
-    Route::post('/cria', 'cria');
-    Route::put('/edit', 'edita')->middleware('auth:sanctum');
+    Route::post('/cria', 'cria')->middleware('throttle:register');
+    Route::put('/edit', 'edita')->middleware(['auth:sanctum', 'throttle:api']);
 });

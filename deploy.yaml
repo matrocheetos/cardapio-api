@@ -11,7 +11,7 @@ hosts:
     provision_user: ubuntu
     remote_user: deployer
     deploy_path: "~/cardapio-api"
-    http_user: caddy
+    http_user: app-cardapio
 
 tasks:
   scramble:cache:

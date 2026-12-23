@@ -7,6 +7,7 @@ use App\Http\Requests\ProdutoCriaRequest;
 use App\Http\Requests\ProdutoEditaRequest;
 use App\Http\Resources\ProdutoResource;
 use App\Services\R2StorageService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
@@ -25,7 +26,9 @@ final class ProdutoController extends ApiController
         try {
             $produto = ProdutoResource::collection(Produto::all());
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar categoria: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar produtos.', null, 500);
         }
 
         return $this->success(null, $produto);
@@ -39,10 +42,12 @@ final class ProdutoController extends ApiController
     {
         try {
             $produto = new ProdutoResource(Produto::findOrFail($id));
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Produto não encontrado');
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar produto: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar produto.', null, 500);
         }
 
         return $this->success(null, $produto);
@@ -55,20 +60,22 @@ final class ProdutoController extends ApiController
     {
         $data = $request->validated();
 
-        if ($request->hasFile('imagem')) {
-            $restaurante = 'dev';
-            $data['imagem'] = $this->storageService->upload(
-                $request->file('imagem'),
-                Str::uuid(),
-                $restaurante.'/produtos',
-                'public'
-            );
-        }
-
         try {
+            if ($request->hasFile('imagem')) {
+                $restaurante = 'dev';
+                $data['imagem'] = $this->storageService->upload(
+                    $request->file('imagem'),
+                    Str::uuid()->toString(),
+                    $restaurante.'/produtos',
+                    'public'
+                );
+            }
+
             $produto = Produto::create($data);
         } catch (\Exception $e) {
-            return $this->error('Erro ao criar produto: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao criar produto.', null, 500);
         }
 
         return $this->success(null, $produto);
@@ -83,28 +90,40 @@ final class ProdutoController extends ApiController
 
         try {
             $produto = Produto::findOrFail($id);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Produto não encontrado');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao editar produto.', null, 500);
         }
 
-        if ($request->hasFile('imagem')) {
-            $path     = $produto->getOriginal('imagem');
-            $basePath = dirname($path);
+        try {
+            if ($request->hasFile('imagem')) {
+                $path = $produto->getOriginal('imagem');
+                $basePath = is_string($path) && $path !== '' && dirname($path) !== '.'
+                    ? dirname($path)
+                    : 'dev/produtos';
 
-            $this->storageService->delete($path);
+                $this->storageService->delete(is_string($path) ? $path : null);
 
-            $data['imagem'] = $this->storageService->upload(
-                $request->file('imagem'),
-                Str::uuid(),
-                $basePath,
-                'public'
-            );
-        }
+                $data['imagem'] = $this->storageService->upload(
+                    $request->file('imagem'),
+                    Str::uuid()->toString(),
+                    $basePath,
+                    'public'
+                );
+            }
 
-        $produto->fill($data);
+            $produto->fill($data);
 
-        if ($produto->isDirty()) {
-            $produto->save();
+            if ($produto->isDirty()) {
+                $produto->save();
+            }
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao editar produto.', null, 500);
         }
 
         return $this->success(null, $produto);
@@ -117,14 +136,24 @@ final class ProdutoController extends ApiController
     {
         try {
             $produto = Produto::findOrFail($id);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Produto não encontrado');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao deletar produto.', null, 500);
         }
 
-        $path = $produto->getOriginal('imagem');
+        try {
+            $path = $produto->getOriginal('imagem');
 
-        $this->storageService->delete($path);
-        $produto->delete();
+            $this->storageService->delete(is_string($path) ? $path : null);
+            $produto->delete();
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao deletar produto.', null, 500);
+        }
 
         return $this->success('Produto deletado com sucesso', null);
     }

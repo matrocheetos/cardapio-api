@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.49.0@a6df18c79367912ecf71c9cf8f2d44e033e8b872">
+  <file src="app/Http/Controllers/MesaController.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[isEmpty]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="app/Http/Controllers/PedidoController.php">
+    <UndefinedMagicMethod>
+      <code><![CDATA[isEmpty]]></code>
+      <code><![CDATA[sum]]></code>
+    </UndefinedMagicMethod>
+  </file>
+  <file src="app/Http/Resources/CategoriaResource.php">
+    <UndefinedThisPropertyFetch>
+      <code><![CDATA[$this->descricao]]></code>
+      <code><![CDATA[$this->id_categoria]]></code>
+    </UndefinedThisPropertyFetch>
+  </file>
+  <file src="app/Http/Resources/MesaResource.php">
+    <UndefinedThisPropertyFetch>
+      <code><![CDATA[$this->comanda]]></code>
+      <code><![CDATA[$this->nro_mesa]]></code>
+      <code><![CDATA[$this->status_pagamento]]></code>
+    </UndefinedThisPropertyFetch>
+  </file>
+  <file src="app/Http/Resources/PedidoProdutoResource.php">
+    <UndefinedThisPropertyFetch>
+      <code><![CDATA[$this->data_pedido]]></code>
+      <code><![CDATA[$this->id_pedido]]></code>
+      <code><![CDATA[$this->observacao]]></code>
+      <code><![CDATA[$this->produto]]></code>
+      <code><![CDATA[$this->status_pedido]]></code>
+    </UndefinedThisPropertyFetch>
+  </file>
+  <file src="app/Http/Resources/PedidoResource.php">
+    <UndefinedThisPropertyFetch>
+      <code><![CDATA[$this->data_pedido]]></code>
+      <code><![CDATA[$this->id_pedido]]></code>
+      <code><![CDATA[$this->mesa]]></code>
+      <code><![CDATA[$this->observacao]]></code>
+      <code><![CDATA[$this->produto]]></code>
+      <code><![CDATA[$this->status_pedido]]></code>
+    </UndefinedThisPropertyFetch>
+  </file>
+  <file src="app/Http/Resources/ProdutoResource.php">
+    <UndefinedThisPropertyFetch>
+      <code><![CDATA[$this->categoria]]></code>
+      <code><![CDATA[$this->descricao]]></code>
+      <code><![CDATA[$this->eh_sem_gluten]]></code>
+      <code><![CDATA[$this->eh_vegano]]></code>
+      <code><![CDATA[$this->em_estoque]]></code>
+      <code><![CDATA[$this->id_produto]]></code>
+      <code><![CDATA[$this->imagem]]></code>
+      <code><![CDATA[$this->nome]]></code>
+      <code><![CDATA[$this->porcoes]]></code>
+      <code><![CDATA[$this->preco]]></code>
+      <code><![CDATA[$this->preco_desconto]]></code>
+    </UndefinedThisPropertyFetch>
+  </file>
+  <file src="app/Models/User.php">
+    <InvalidDocblock>
+      <code><![CDATA[use HasApiTokens;]]></code>
+    </InvalidDocblock>
+  </file>
+</files>

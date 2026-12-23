@@ -6,6 +6,7 @@ use App\Models\Categoria;
 use App\Http\Requests\CategoriaCriaRequest;
 use App\Http\Requests\CategoriaEditaRequest;
 use App\Http\Resources\CategoriaResource;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 
 final class CategoriaController extends ApiController
@@ -19,7 +20,9 @@ final class CategoriaController extends ApiController
         try {
             $categoria = CategoriaResource::collection(Categoria::all());
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar categoria: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar categorias.', null, 500);
         }
 
         return $this->success(null, $categoria);
@@ -33,10 +36,12 @@ final class CategoriaController extends ApiController
     {
         try {
             $categoria = new CategoriaResource(Categoria::findOrFail($id));
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Categoria não encontrada');
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar categoria: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar categoria.', null, 500);
         }
 
         return $this->success(null, $categoria);
@@ -52,7 +57,9 @@ final class CategoriaController extends ApiController
         try {
             $categoria = Categoria::create($data);
         } catch (\Exception $e) {
-            return $this->error('Erro ao criar categoria: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao criar categoria.', null, 500);
         }
 
         return $this->success(null, $categoria);
@@ -67,8 +74,12 @@ final class CategoriaController extends ApiController
 
         try {
             $categoria = Categoria::findOrFail($id);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Categoria não encontrada');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao editar categoria.', null, 500);
         }
 
         $categoria->fill($data);
@@ -87,8 +98,12 @@ final class CategoriaController extends ApiController
     {
         try {
             $categoria = Categoria::findOrFail($id);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Categoria não encontrada');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao deletar categoria.', null, 500);
         }
 
         $categoria->delete();

@@ -14,13 +14,12 @@ final class R2StorageService
      */
     public function upload(UploadedFile $file, string $filename, string $basePath, string $visibility = 'private'): string
     {
-        if ($this->isImage($file)) {
-            $filename .= '.webp';
-            $fileStr = $this->convertToWebp($file);
-        } else {
-            $filename .= '.' . $file->guessExtension();
-            $fileStr = $file->get();
+        if (! $this->isImage($file)) {
+            throw new \InvalidArgumentException('Tipo de arquivo não suportado.');
         }
+
+        $filename .= '.webp';
+        $fileStr = $this->convertToWebp($file);
 
         $path = $basePath.'/'.$filename;
 
@@ -57,8 +56,9 @@ final class R2StorageService
      */
     private function isImage(UploadedFile $file): bool
     {
-        $imageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-        return \in_array($file->getMimeType(), $imageTypes);
+        $imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+        return \in_array($file->getMimeType(), $imageTypes, true);
     }
 
     /**

@@ -40,7 +40,9 @@ final class AuthController extends ApiController
             auth()->guard('web')->logout();
             $request->user()->currentAccessToken()->delete();
         } catch (\Exception $e) {
-            return $this->error('Erro ao realizar logout: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao realizar logout.', null, 500);
         }
 
         return $this->success('Logout realizado com sucesso');

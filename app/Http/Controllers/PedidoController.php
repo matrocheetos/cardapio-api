@@ -7,6 +7,7 @@ use App\Http\Requests\PedidoCriaRequest;
 use App\Http\Requests\PedidoEditaRequest;
 use App\Http\Resources\PedidoResource;
 use App\Http\Resources\PedidoProdutoResource;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 
 final class PedidoController extends ApiController
@@ -20,7 +21,9 @@ final class PedidoController extends ApiController
         try {
             $pedido = PedidoResource::collection(Pedido::all());
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar pedidos: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar pedidos.', null, 500);
         }
 
         return $this->success(null, $pedido);
@@ -34,10 +37,12 @@ final class PedidoController extends ApiController
     {
         try {
             $pedido = new PedidoResource(Pedido::findOrFail($id));
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Pedido não encontrado');
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar pedido: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar pedido.', null, 500);
         }
 
         return $this->success(null, $pedido);
@@ -54,7 +59,9 @@ final class PedidoController extends ApiController
                 Pedido::where('comanda', '=', $comanda)->get()
             );
         } catch (\Exception $e) {
-            return $this->error('Erro ao buscar comanda: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao buscar comanda.', null, 500);
         }
 
         if ($pedidoProdutoCollection->isEmpty()) {
@@ -81,7 +88,9 @@ final class PedidoController extends ApiController
         try {
             $pedido = Pedido::create($data);
         } catch (\Exception $e) {
-            return $this->error('Erro ao criar pedido: '.$e->getMessage());
+            report($e);
+
+            return $this->error('Erro ao criar pedido.', null, 500);
         }
 
         return $this->success(null, $pedido);
@@ -96,8 +105,12 @@ final class PedidoController extends ApiController
 
         try {
             $pedido = Pedido::findOrFail($id);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Pedido não encontrado');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao editar pedido.', null, 500);
         }
 
         $pedido->fill($data);
@@ -116,8 +129,12 @@ final class PedidoController extends ApiController
     {
         try {
             $pedido = Pedido::findOrFail($id);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException) {
             return $this->notFound('Pedido não encontrado');
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->error('Erro ao deletar pedido.', null, 500);
         }
 
         $pedido->delete();

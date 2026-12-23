@@ -17,17 +17,15 @@ return [
 
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
-    'allowed_methods' => ['*'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => [
-        // '*'
-        'http://cardapio-api.test',
-        'http://localhost:8000',
-        'http://localhost:3000',
-        'https://pratofacil.qzz.io',
-        'https://api.pratofacil.qzz.io',
-        'https://pf-novo-front.vercel.app',
-    ],
+    'allowed_origins' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env(
+            'CORS_ALLOWED_ORIGINS',
+            'https://pratofacil.qzz.io,https://api.pratofacil.qzz.io,https://pf-novo-front.vercel.app'
+        ))
+    ))),
 
     'allowed_origins_patterns' => [],
 
