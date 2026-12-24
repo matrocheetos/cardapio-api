@@ -58,7 +58,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Block unexpected egress
-        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           # Covers checkout, setup-php, Composer (public Packagist) and the SARIF upload. Extend for other hosts
           # (private registry, VCS repos, extra plugins). Use egress-policy: audit to discover them.
@@ -82,11 +82,11 @@ jobs:
             repo.packagist.org:443
             results-receiver.actions.githubusercontent.com:443
 
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ env.PSALM_PHP_VERSION }}
           coverage: none
@@ -170,7 +170,7 @@ jobs:
         if: >-
           github.actor != 'dependabot[bot]' &&
           (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v4.36.2
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: psalm.sarif
           category: psalm
